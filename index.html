@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机械工具箱 · 在线计算工具</title>
+<style>
+:root{--bg:#0f172a;--bg2:#1e293b;--card:#fff;--ink:#1f2937;--muted:#64748b;--line:#e2e8f0;--accent:#0ea5e9;--accent2:#2563eb;--ok:#059669}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:var(--ink);background:#f1f5f9;line-height:1.6}
+header{background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);color:#fff;padding:44px 20px 40px;text-align:center;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:28px 28px}
+header .inner{position:relative;max-width:900px;margin:0 auto}
+.gear{width:52px;height:52px;margin:0 auto 12px;display:block;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+header h1{font-size:30px;margin:0 0 8px;letter-spacing:1px}
+header p{margin:0;color:#a5c4e8;font-size:14px}
+header .badge{display:inline-block;margin-top:14px;padding:5px 14px;border:1px solid rgba(255,255,255,.25);border-radius:20px;font-size:12px;color:#cbd5e1}
+main{max-width:1200px;margin:0 auto;padding:32px 20px 60px}
+.section-title{font-size:19px;font-weight:700;margin:0 0 4px;display:flex;align-items:center;gap:9px}
+.section-title::before{content:"";width:4px;height:20px;background:var(--accent);border-radius:2px}
+.section-sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:38px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:transform .15s,box-shadow .15s;position:relative}
+.tool.live{cursor:pointer;border-top:3px solid var(--accent)}
+.tool.live:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(14,165,233,.15)}
+.tool.soon{opacity:.62;border-top:3px solid #cbd5e1}
+.tool .ico{width:38px;height:38px;border-radius:9px;background:#e0f2fe;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.tool.soon .ico{background:#f1f5f9}
+.tool h3{margin:0 0 6px;font-size:16px}
+.tool p{margin:0;font-size:12.5px;color:var(--muted);min-height:38px}
+.tool .tag{position:absolute;top:16px;right:16px;font-size:11px;padding:3px 9px;border-radius:12px;font-weight:600}
+.tool.live .tag{background:#dcfce7;color:#15803d}
+.tool.soon .tag{background:#f1f5f9;color:#94a3b8}
+.tool .go{display:inline-block;margin-top:12px;font-size:12.5px;color:var(--accent2);font-weight:600}
+.viewer-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.viewer-head h3{margin:0;font-size:16px}
+.open-new{font-size:12px;color:var(--accent2);text-decoration:none;border:1px solid #bae6fd;padding:6px 12px;border-radius:7px;background:#f0f9ff}
+.open-new:hover{background:#e0f2fe}
+iframe{width:100%;height:1040px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06);display:block}
+footer{text-align:center;color:#94a3b8;font-size:12px;padding:24px 20px 40px}
+@media(max-width:600px){header h1{font-size:24px}iframe{height:1500px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <svg class="gear" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="#38bdf8">
+      <path d="M32 6l4.2 2.3 4.9-.6 2.3 4.4 4.4 2.3-.6 4.9L50.6 26l2.3 4.2-3.6 3.4.7 4.9-4.3 2.4-2.3 4.4-4.9-.6L32 48l-4.2 2.3-4.9-.6-2.3-4.4-4.4-2.3.6-4.9L13.4 34l-2.3-4.2 3.6-3.4-.7-4.9 4.3-2.4 2.3-4.4 4.9.6L32 6z" opacity=".9"/>
+      <circle cx="32" cy="28" r="9" fill="#0f172a"/>
+    </svg>
+    <h1>机械工具箱</h1>
+    <p>非标机械设计常用的在线计算小工具 · 打开即用，无需安装</p>
+    <span class="badge">🔧 持续添加中 · 纯前端 · 数据不出本地</span>
+  </div>
+</header>
+
+<main>
+  <h2 class="section-title">可用工具</h2>
+  <p class="section-sub">点击工具卡片即可跳到下方使用；更多工具正在陆续接入。</p>
+
+  <div class="tools">
+    <div class="tool live" onclick="document.getElementById('viewer').scrollIntoView()">
+      <span class="tag">可用</span>
+      <div class="ico">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8"/></svg>
+      </div>
+      <h3>曲柄摇杆扭矩计算器</h3>
+      <p>往复摆动机构电机扭矩估算、峰值功率、摆角与减速电机选型，附扭矩曲线。</p>
+      <span class="go">立即使用 ↓</span>
+    </div>
+
+    <div class="tool soon">
+      <span class="tag">规划中</span>
+      <div class="ico">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6"/></svg>
+      </div>
+      <h3>齿轮中心距计算器</h3>
+      <p>啮合齿轮参数、中心距、传动比计算（已有桌面版，待接入网页）。</p>
+    </div>
+
+    <div class="tool soon">
+      <span class="tag">规划中</span>
+      <div class="ico">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+      </div>
+      <h3>螺栓 / 轴承校核</h3>
+      <p>螺栓强度、轴承额定寿命与选型快速校核。</p>
+    </div>
+  </div>
+
+  <div id="viewer">
+    <div class="viewer-head">
+      <h3>曲柄摇杆扭矩计算器</h3>
+      <a class="open-new" href="tools/crank-torque.html" target="_blank" rel="noopener">↗ 新窗口打开</a>
+    </div>
+    <iframe id="calcFrame" src="tools/crank-torque.html" title="曲柄摇杆扭矩计算器" loading="lazy"></iframe>
+  </div>
+</main>
+
+<footer>机械工具箱 · 计算结果仅供方案阶段参考，正式选型请以详细校核为准</footer>
+
+<script>
+// 同源下自动撑高 iframe，避免内部内容被截断
+(function(){
+  var f=document.getElementById('calcFrame');
+  f.addEventListener('load',function(){
+    try{
+      var d=f.contentDocument;
+      if(d&&d.body){f.style.height=Math.max(1040,d.body.scrollHeight+40)+'px';}
+    }catch(e){/* file:// 或跨域时保持默认高度 */}
+  });
+})();
+</script>
+</body>
+</html>
