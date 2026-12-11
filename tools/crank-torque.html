@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>曲柄摇杆机构 · 电机扭矩计算器（离线版）</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--red:#dc2626;--blue:#2563eb;--green:#059669;--amber:#d97706}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:24px}
+.wrap{max-width:1200px;margin:0 auto}
+h1{font-size:24px;margin:0 0 6px;padding-bottom:12px;border-bottom:3px solid var(--red)}
+.sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:20px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.04);margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 14px;font-weight:600}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;font-variant-numeric:tabular-nums}
+input[type=number]:focus{outline:2px solid #93c5fd;border-color:var(--blue)}
+.hint{font-size:11px;color:#9ca3af;margin-top:2px}
+button{background:var(--red);color:#fff;border:0;border-radius:8px;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;width:100%;margin-top:16px}
+button:hover{background:#b91c1c}
+button.secondary{background:var(--blue);margin-top:8px}
+button.secondary:hover{background:#1d4ed8}
+.kv{width:100%;border-collapse:collapse;font-size:13px}
+.kv th,.kv td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+.kv th{color:var(--muted);font-weight:500}
+.kv td{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.big div{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px;text-align:center}
+.big span{display:block;font-size:11px;color:#991b1b}
+.big strong{display:block;font-size:22px;color:#7f1d1d;margin-top:4px;font-variant-numeric:tabular-nums}
+.note{background:#eff6ff;border-left:4px solid var(--blue);padding:10px 14px;font-size:12px;color:#1e3a5f;border-radius:4px;margin-top:12px}
+.warn{background:#fffbeb;border-left:4px solid var(--amber);padding:10px 14px;font-size:12px;color:#78350f;border-radius:4px;margin-top:12px}
+.chart{width:100%;margin-top:8px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tab{padding:6px 12px;border:1px solid var(--line);border-radius:6px;font-size:12px;cursor:pointer;background:#fff;color:var(--muted)}
+.tab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.err{background:#fef2f2;color:#991b1b;padding:12px;border-radius:8px;font-size:13px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>曲柄摇杆机构 · 电机扭矩计算器</h1>
+<div class="sub">纯离线工具 · 填参数点计算即可 · 默认约定：翻起顺时针 / A 在 B 右上方</div>
+
+<div class="layout">
+  <div>
+    <div class="card">
+      <h2>输入参数</h2>
+
+      <div style="background:#fafafa;border:1px solid var(--line);border-radius:8px;padding:4px;margin-bottom:12px">
+      <svg viewBox="0 0 320 270" width="100%" style="display:block" xmlns="http://www.w3.org/2000/svg">
+        <title>曲柄摇杆机构参数示意（峰值位置，按真实比例）</title>
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+        <line x1="21" y1="22.7" x2="260.1" y2="168.4" stroke="#EF9F27" stroke-width="9" stroke-linecap="round"/>
+        <line x1="99.6" y1="237.6" x2="16.1" y2="228.1" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>
+        <line x1="16.1" y1="228.1" x2="88.4" y2="63.8" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+        <line x1="99.6" y1="237.6" x2="236.9" y2="237.6" stroke="#9ca3af" stroke-dasharray="4 3" stroke-width="1"/>
+        <line x1="236.9" y1="154.3" x2="236.9" y2="237.6" stroke="#9ca3af" stroke-dasharray="4 3" stroke-width="1"/>
+        <path d="M 25 252 A 80 80 0 0 1 78 196" fill="none" stroke="#dc2626" stroke-width="1.5" marker-end="url(#ar)"/>
+        <circle cx="99.6" cy="237.6" r="5" fill="#2563eb"/>
+        <circle cx="16.1" cy="228.1" r="4" fill="#dc2626"/>
+        <circle cx="88.4" cy="63.8" r="5" fill="#2563eb"/>
+        <circle cx="236.9" cy="154.3" r="5" fill="#1f2937"/>
+        <circle cx="140.6" cy="95.6" r="4" fill="#dc2626"/>
+        <path d="M140.6 95.6 L140.6 124" stroke="#dc2626" stroke-width="1.5" marker-end="url(#ar)"/>
+        <text x="99.6" y="256" text-anchor="middle" font-size="10" fill="#2563eb">B 电机轴</text>
+        <text x="13" y="220" font-size="10" fill="#dc2626">P</text>
+        <text x="62" y="56" font-size="10" fill="#2563eb">C 铰点</text>
+        <text x="244" y="152" font-size="10" fill="#1f2937">A 旋转轴</text>
+        <text x="145" y="90" font-size="10" fill="#dc2626">D 重心</text>
+        <text x="145" y="122" font-size="10" fill="#dc2626">⑦ 重量</text>
+        <text x="168" y="232" text-anchor="middle" font-size="10" fill="#6b7280">① 水平距离</text>
+        <text x="242" y="200" font-size="10" fill="#6b7280">② 竖直距离</text>
+        <text x="40" y="247" font-size="10" fill="#dc2626">③ 曲柄 r</text>
+        <text x="50" y="152" font-size="10" fill="#2563eb">④ 连杆 l</text>
+        <text x="150" y="44" font-size="10" fill="#6b7280">⑤ 铰点到 A</text>
+        <text x="190" y="118" font-size="10" fill="#6b7280">⑥ 重心到 A</text>
+        <text x="158" y="266" text-anchor="middle" font-size="10" fill="#9ca3af">⑧转速 · 红箭头=顺时针翻起至共线停止</text>
+      </svg>
+      </div>
+
+      <label>案例名称</label>
+      <input type="text" id="name" value="翻转机构案例">
+
+      <label>① A 相对 B 水平距离 (mm)</label>
+      <input type="number" id="ground_dx_mm" value="490.438" step="any">
+      <div class="hint">默认 A 在 B 右侧，取正值</div>
+
+      <label>② A 相对 B 竖直距离 (mm)</label>
+      <input type="number" id="ground_dy_mm" value="297.5" step="any">
+      <div class="hint">默认 A 在 B 上方，取正值</div>
+
+      <label>③ 曲柄长度 r (mm)</label>
+      <input type="number" id="crank_radius_mm" value="300" step="any">
+
+      <label>④ 连杆长度 l (mm)</label>
+      <input type="number" id="connecting_rod_mm" value="641" step="any">
+
+      <label>⑤ 铰点到 A 距离 AC (mm)</label>
+      <input type="number" id="rocker_arm_mm" value="621" step="any">
+      <div class="hint">连杆与工作件铰点 C 到旋转轴 A</div>
+
+      <label>⑥ 重心到 A 距离 (mm)</label>
+      <input type="number" id="cg_to_A_mm" value="403" step="any">
+
+      <label>⑦ 工作件重量 (kg)</label>
+      <input type="number" id="box_mass_kg" value="410" step="any">
+
+      <label>⑧ 曲柄转速 (rpm)</label>
+      <input type="number" id="crank_speed_rpm" value="7.7" step="any">
+      <div class="hint">减速机输出转速</div>
+
+      <details style="margin-top:14px;font-size:12px;color:var(--muted)">
+        <summary style="cursor:pointer">高级参数（一般不用改）</summary>
+        <label>工作件总长 (mm)</label>
+        <input type="number" id="box_length_mm" value="1000" step="any">
+        <label>铰点摩擦 (N·m)</label>
+        <input type="number" id="friction_torque_Nm" value="50" step="any">
+        <label>传动效率</label>
+        <input type="number" id="efficiency" value="0.85" step="any">
+        <label>安全系数</label>
+        <input type="number" id="safety_factor" value="1.5" step="any">
+        <label>装配构型（1 或 -1，摆角不对时换）</label>
+        <input type="number" id="assembly" value="1" step="1">
+        <label>正程方向（1=顺时针翻起，-1=逆时针翻起）</label>
+        <input type="number" id="forward_sign" value="-1" step="1">
+      </details>
+
+      <button onclick="run()">计算扭矩</button>
+      <button class="secondary" onclick="exportCSV()">导出 CSV 明细</button>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div id="results">
+    <div class="card" style="text-align:center;color:var(--muted);padding:60px 20px">
+      填好左侧参数，点「计算扭矩」出结果
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const G=9.80665, DEG=Math.PI/180;
+let RESULT=null;
+
+function fourbar(th,r,l,c,ax,ay,asm){
+  const px=r*Math.cos(th), py=r*Math.sin(th);
+  const dx=ax-px, dy=ay-py, d=Math.hypot(dx,dy);
+  if(d>l+c || d<Math.abs(l-c) || d<1e-9) return null;
+  const a=(l*l-c*c+d*d)/(2*d);
+  const h=Math.sqrt(Math.max(0,l*l-a*a));
+  const ux=dx/d, uy=dy/d, mx=px+a*ux, my=py+a*uy;
+  return asm>0 ? [mx-h*uy,my+h*ux] : [mx+h*uy,my-h*ux];
+}
+
+function findDeadpoints(r,l,c,ax,ay,asm){
+  const steps=3600, phis=[];
+  for(let i=0;i<steps;i++){
+    const th=2*Math.PI*i/steps;
+    const p=fourbar(th,r,l,c,ax,ay,asm);
+    if(!p){phis.push(NaN);continue;}
+    let phi=Math.atan2(p[1]-ay,p[0]-ax);
+    if(phi<0) phi+=2*Math.PI;
+    phis.push(phi/DEG);
+  }
+  let hiI=0,loI=0;
+  for(let i=1;i<steps;i++){
+    if(phis[i]>phis[hiI]) hiI=i;
+    if(phis[i]<phis[loI]) loI=i;
+  }
+  return {
+    lo:{theta:hiI*360/steps,phi:phis[hiI]},   // 初始：φ最大(水平)
+    hi:{theta:loI*360/steps,phi:phis[loI]}    // 结束：φ最小(立起)
+  };
+}
+
+function compute(cfg){
+  const r=cfg.crank_radius_mm/1000, l=cfg.connecting_rod_mm/1000, c=cfg.rocker_arm_mm/1000;
+  const ax=cfg.ground_dx_mm/1000, ay=cfg.ground_dy_mm/1000;
+  const m=cfg.box_mass_kg, Ld=cfg.cg_to_A_mm/1000, Lbox=cfg.box_length_mm/1000;
+  const rpm=cfg.crank_speed_rpm, omega=2*Math.PI*rpm/60, fric=cfg.friction_torque_Nm;
+  const asm=cfg.assembly||1, fwd=cfg.forward_sign||-1;  // -1=顺时针翻起
+  const JA=m*Lbox*Lbox/12+m*Ld*Ld;
+
+  const n=720, dth=2*Math.PI/n, phis=[];
+  for(let i=0;i<n;i++){
+    const th=i*dth, p=fourbar(th,r,l,c,ax,ay,asm);
+    if(!p) throw new Error(`曲柄角 ${(i*360/n).toFixed(1)}° 处四杆机构无解，请检查杆长（三角形不等式）`);
+    phis.push(Math.atan2(p[1]-ay,p[0]-ax));
+  }
+
+  const dphi=new Array(n).fill(0), d2phi=new Array(n).fill(0);
+  for(let i=0;i<n;i++){
+    let dn=phis[(i+1)%n]-phis[i], dp=phis[i]-phis[(i-1+n)%n];
+    if(dn>Math.PI) dn-=2*Math.PI;
+    if(dn<-Math.PI) dn+=2*Math.PI;
+    if(dp>Math.PI) dp-=2*Math.PI;
+    if(dp<-Math.PI) dp+=2*Math.PI;
+    dphi[i]=(dn+dp)/(2*dth);
+    d2phi[i]=(dn-dp)/(dth*dth);
+  }
+
+  const dp=findDeadpoints(r,l,c,ax,ay,asm);
+  const lo=Math.min(dp.lo.theta,dp.hi.theta), hi=Math.max(dp.lo.theta,dp.hi.theta);
+  const deadStart=dp.lo, deadEnd=dp.hi;
+
+  const rowsFw=[], rowsRev=[];
+  for(let i=0;i<n;i++){
+    const deg=i*360/n;
+    if(deg<lo || deg>hi) continue;
+    const th=i*dth, phi=phis[i], phiDdot=d2phi[i]*omega*omega;
+    const Mg=-m*G*Ld*Math.cos(phi);
+    const Mi=JA*phiDdot;
+    const k=dphi[i];
+
+    for(const [dir,sgn] of [["正程",fwd],["回程",-fwd]]){
+      const pdot=k*omega*sgn;
+      const Mf=fric*(pdot>0?1:(pdot<0?-1:0));
+      const Mdrive=Mi-Mg+Mf;
+      const T=Math.abs(Mdrive*k);
+      const order=dir==="正程"
+        ? ((deadStart.theta-deg)%360+360)%360
+        : ((deg-deadEnd.theta)%360+360)%360;
+      const row={dir,deg,order,phi:phi/DEG,k,T,power:T*omega,Mg,Mi,Mf,Mdrive,phiDeg:phi/DEG};
+      (dir==="正程"?rowsFw:rowsRev).push(row);
+    }
+  }
+
+  function stats(rows){
+    const ts=rows.map(x=>x.T);
+    const peak=Math.max(...ts);
+    return {peak,peakDeg:rows[ts.indexOf(peak)].deg,
+            avg:ts.reduce((a,b)=>a+b,0)/ts.length,
+            rms:Math.sqrt(ts.reduce((a,b)=>a+b*b,0)/ts.length),
+            peakPower:Math.max(...rows.map(x=>x.power))};
+  }
+  const sf=stats(rowsFw), sr=stats(rowsRev);
+  const all=rowsFw.concat(rowsRev).map(x=>x.T);
+  const rmsAll=Math.sqrt(all.reduce((a,b)=>a+b*b,0)/all.length);
+  const avgAll=all.reduce((a,b)=>a+b,0)/all.length;
+  const peakAll=Math.max(...all.map(Math.abs));
+  const eta=cfg.efficiency, SF=cfg.safety_factor;
+  const motorKW=peakAll*omega/eta*SF/1000;
+  const swing=dp.lo.phi-dp.hi.phi;
+
+  return {cfg,rowsFw,rowsRev,sf,sr,rmsAll,avgAll,peakAll,motorKW,swing,
+          lo,hi,deadStart,deadEnd,JA,omega,
+          peakPhi:rowsFw[rowsFw.findIndex(x=>x.T===sf.peak)]?.phi};
+}
+
+function fmt(v,d=1){return Number(v).toFixed(d)}
+
+function svgChart(title,series,yLabel){
+  const W=760,H=300,pl=64,pr=20,pt=36,pb=42;
+  const pw=W-pl-pr,ph=H-pt-pb;
+  const allX=series.flatMap(s=>s.data.map(p=>p[0]));
+  const allY=series.flatMap(s=>s.data.map(p=>p[1]));
+  let xmin=Math.min(...allX),xmax=Math.max(...allX),ymin=Math.min(...allY),ymax=Math.max(...allY);
+  if(ymin===ymax) ymax=ymin+1;
+  const mg=(ymax-ymin)*0.1; ymin-=mg; ymax+=mg;
+  const X=x=>pl+(x-xmin)/(xmax-xmin)*pw;
+  const Y=y=>pt+ph-(y-ymin)/(ymax-ymin)*ph;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  s+=`<text x="${W/2}" y="20" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2937">${title}</text>`;
+  for(let i=0;i<=5;i++){
+    const yy=pt+ph*i/5;
+    s+=`<line x1="${pl}" y1="${yy}" x2="${pl+pw}" y2="${yy}" stroke="#e5e7eb"/>`;
+    s+=`<text x="${pl-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="#6b7280">${fmt(ymax-(ymax-ymin)*i/5,0)}</text>`;
+  }
+  for(let i=0;i<=8;i++){
+    const xv=xmin+(xmax-xmin)*i/8, xx=X(xv);
+    s+=`<line x1="${xx}" y1="${pt}" x2="${xx}" y2="${pt+ph}" stroke="#f3f4f6"/>`;
+    s+=`<text x="${xx}" y="${pt+ph+18}" text-anchor="middle" font-size="11" fill="#6b7280">${fmt(xv,0)}</text>`;
+  }
+  s+=`<line x1="${pl}" y1="${pt+ph}" x2="${pl+pw}" y2="${pt+ph}" stroke="#9ca3af"/>`;
+  s+=`<line x1="${pl}" y1="${pt}" x2="${pl}" y2="${pt+ph}" stroke="#9ca3af"/>`;
+  if(ymin<0&&ymax>0){const zy=Y(0);s+=`<line x1="${pl}" y1="${zy}" x2="${pl+pw}" y2="${zy}" stroke="#9ca3af" stroke-dasharray="4 3"/>`;}
+  for(const se of series){
+    const pts=se.data.slice().sort((a,b)=>a[0]-b[0]).map(p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
+    s+=`<polyline points="${pts}" fill="none" stroke="${se.color}" stroke-width="2"/>`;
+  }
+  let lx=pl+10;
+  for(const se of series){
+    s+=`<rect x="${lx}" y="${pt+6}" width="14" height="3" fill="${se.color}"/>`;
+    s+=`<text x="${lx+20}" y="${pt+12}" font-size="11" fill="#374151">${se.name}</text>`;
+    lx+=20+se.name.length*11+18;
+  }
+  s+=`<text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="#6b7280">工作行程进度 (°)</text>`;
+  s+=`<text x="14" y="${pt+ph/2}" text-anchor="middle" font-size="11" fill="#6b7280" transform="rotate(-90 14 ${pt+ph/2})">${yLabel}</text>`;
+  return s+"</svg>";
+}
+
+function render(R){
+  RESULT=R;
+  const rows=[["工作区间",`θ ∈ [${fmt(R.lo,1)}°, ${fmt(R.hi,1)}°]`],
+   ["总摆角",`${fmt(R.swing,2)}°`],
+   ["正程峰值扭矩",`${fmt(R.sf.peak,1)} N·m @ θ=${fmt(R.sf.peakDeg,1)}°`],
+   ["峰值时翻起角",`${fmt(R.deadStart.phi-R.peakPhi,1)}°`],
+   ["正程平均 / RMS",`${fmt(R.sf.avg,1)} / ${fmt(R.sf.rms,1)} N·m`],
+   ["回程峰值扭矩",`${fmt(R.sr.peak,1)} N·m @ θ=${fmt(R.sr.peakDeg,1)}°`],
+   ["回程平均 / RMS",`${fmt(R.sr.avg,1)} / ${fmt(R.sr.rms,1)} N·m`],
+   ["周期 RMS 扭矩",`${fmt(R.rmsAll,1)} N·m`],
+   ["周期平均扭矩",`${fmt(R.avgAll,1)} N·m`],
+   ["峰值功率",`${fmt(R.sf.peakPower,0)} W`],
+   ["工作件转动惯量",`${fmt(R.JA,2)} kg·m²`],
+   ["减速机额定输出需 ≥",`${fmt(R.peakAll*1.4,0)} N·m（峰值×1.4）`],
+   ["电机功率参考",`${fmt(R.motorKW,3)} kW（连续工况，间歇可放宽）`]];
+  const kv=rows.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join("");
+  const c1=svgChart("工作行程 电机轴扭矩（正程 / 回程）",[
+    {name:"正程-抬升",color:"#dc2626",data:R.rowsFw.map(x=>[x.order,x.T])},
+    {name:"回程-回落",color:"#2563eb",data:R.rowsRev.map(x=>[x.order,x.T])}],"扭矩 N·m");
+  const c2=svgChart("工作件摆角 vs 工作行程",[
+    {name:"摆角 φ (°)",color:"#059669",data:R.rowsFw.map(x=>[x.order,x.phi])}],"摆角 °");
+  const c3=svgChart("重力矩 / 惯性矩（正程）",[
+    {name:"重力矩",color:"#7c3aed",data:R.rowsFw.map(x=>[x.order,x.Mg])},
+    {name:"惯性矩",color:"#d97706",data:R.rowsFw.map(x=>[x.order,x.Mi])}],"力矩 N·m");
+  document.getElementById("results").innerHTML=`
+    <div class="card">
+      <div class="big">
+        <div><span>峰值扭矩</span><strong>${fmt(R.sf.peak,1)}</strong><span>N·m</span></div>
+        <div><span>峰值位置</span><strong>${fmt(R.sf.peakDeg,1)}°</strong><span>曲柄角</span></div>
+        <div><span>总摆角</span><strong>${fmt(R.swing,1)}°</strong><span>工作范围</span></div>
+      </div>
+      <table class="kv">${kv}</table>
+      <div class="note">选型：减速机额定输出扭矩 ≥ ${fmt(R.peakAll*1.4,0)} N·m。若为间歇工作制(S3)，安全系数 1.3~1.5 即可，成本优先选小机座。</div>
+      ${R.swing<60||R.swing>100?`<div class="warn">摆角 ${fmt(R.swing,1)}° 偏离常见值，请检查「装配构型」是否需改为 -1，或杆长输入是否正确。</div>`:""}
+    </div>
+    <div class="card"><h2>扭矩曲线</h2>${c1}${c2}${c3}</div>`;
+}
+
+function readCfg(){
+  const ids=["ground_dx_mm","ground_dy_mm","crank_radius_mm","connecting_rod_mm","rocker_arm_mm",
+    "cg_to_A_mm","box_mass_kg","crank_speed_rpm","box_length_mm","friction_torque_Nm",
+    "efficiency","safety_factor","assembly","forward_sign"];
+  const cfg={name:document.getElementById("name").value||"未命名"};
+  for(const id of ids){
+    const v=parseFloat(document.getElementById(id).value);
+    if(!isFinite(v)) throw new Error(`参数「${id}」不是有效数字`);
+    cfg[id]=v;
+  }
+  return cfg;
+}
+
+function run(){
+  const err=document.getElementById("err");
+  err.style.display="none";
+  try{
+    const cfg=readCfg();
+    if(cfg.box_mass_kg<=0||cfg.crank_speed_rpm<=0) throw new Error("重量和转速必须大于 0");
+    const R=compute(cfg);
+    render(R);
+  }catch(e){
+    err.textContent="计算失败："+e.message;
+    err.style.display="block";
+  }
+}
+
+function exportCSV(){
+  if(!RESULT){alert("请先点计算");return;}
+  const rows=RESULT.rowsFw.concat(RESULT.rowsRev);
+  const head=["方向","曲柄角deg","行程进度deg","摆角deg","dphi/dtheta","扭矩Nm","功率W","重力矩Nm","惯性矩Nm","摩擦矩Nm"];
+  let csv="\uFEFF"+head.join(",")+"\n";
+  for(const r of rows){
+    csv+=[r.dir,fmt(r.deg,2),fmt(r.order,2),fmt(r.phi,3),fmt(r.k,5),fmt(r.T,2),
+      fmt(r.power,1),fmt(r.Mg,2),fmt(r.Mi,2),fmt(r.Mf,2)].join(",")+"\n";
+  }
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=(RESULT.cfg.name||"扭矩计算")+"_明细.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+run();
+</script>
+</body>
+</html>
